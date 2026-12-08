@@ -1,23 +1,73 @@
+---
+import { ArrowLeft } from 'lucide-react';
+import './Layout.css';
+import './Navbar.css';
+
+interface Props {
+  title?: string;
+  backHref?: string;
+}
+
+const { title, backHref } = Astro.props;
+const appName = 'Task Manager';
+const documentTitle = title ? `${title} | ${appName}` : appName;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/add-task', label: 'Add Task' },
+];
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
 <!doctype html>
 <html lang='en'>
   <head>
     <meta charset='utf-8' />
-    <meta name='viewport' content='width=device-width' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
     <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
-    <link rel='icon' href='/favicon.ico' />
     <link rel='stylesheet' href='/style.css' />
-    <meta name='generator' content={Astro.generator} />
-    <title>Astro Basics</title>
+    <title>{documentTitle}</title>
   </head>
   <body>
-    <div class='container'>
-      <header></header>
+    <div class='app-layout'>
+      <header>
+        <nav class='navbar container' aria-label='Main navigation'>
+          <a href='/' class='logo'>
+            {appName}
+          </a>
+          <ul class='nav-links'>
+            {navLinks.map(({ href, label }) => (
+              <li>
+                <a
+                  href={href}
+                  class:list={['nav-link', { active: pathname === href }]}
+                  aria-current={pathname === href ? 'page' : undefined}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
 
-      <main>
+      <main class='container'>
+        {backHref && (
+          <a href={backHref} class='link back-link'>
+            <ArrowLeft size={16} aria-hidden='true' />
+            Back
+          </a>
+        )}
         <slot />
       </main>
 
-      <footer></footer>
+      <footer class='container'>
+        &copy; {new Date().getFullYear()} {appName} - Developed by{' '}
+        <a class='link' href='https://github.com/emanuelefavero'>
+          Emanuele Favero
+        </a>
+      </footer>
     </div>
   </body>
 </html>

@@ -1,0 +1,28 @@
+.task-row {
+  background-color: color-mix(
+    in srgb,
+    var(--background-secondary) 40%,
+    var(--background)
+  );
+
+  &:hover {
+    background-color: var(--background-muted);
+  }
+
+  & + .task-row {
+    border-top: 1px solid var(--border);
+  }
+
+  > td {
+    vertical-align: middle;
+  }
+
+  > :first-child {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  > :last-child {
+    font-variant-numeric: tabular-nums;
+  }
+}

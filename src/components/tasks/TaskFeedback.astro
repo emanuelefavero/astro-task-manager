@@ -1,0 +1,14 @@
+---
+import '@/components/ui/FieldMessage.css';
+
+interface Props {
+  message: string;
+  danger?: boolean;
+}
+
+const { message, danger = false } = Astro.props;
+---
+
+<p class:list={['field-message', danger ? 'danger' : 'success']} role={danger ? 'alert' : 'status'}>
+  {message}
+</p>

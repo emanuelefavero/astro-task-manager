@@ -1,0 +1,88 @@
+---
+import { ChevronDown } from 'lucide-react';
+import type { TaskFormState } from '@/lib/task-form';
+import { TASK_STATUSES } from '@/lib/tasks';
+import TaskFeedback from './TaskFeedback.astro';
+import './TaskForm.css';
+import '@/components/ui/Button.css';
+import '@/components/ui/Card.css';
+import '@/components/ui/FieldMessage.css';
+import '@/components/ui/Input.css';
+import '@/components/ui/Label.css';
+import '@/components/ui/Select.css';
+import '@/components/ui/Textarea.css';
+
+interface Props {
+  heading: string;
+  submitLabel: string;
+  form: TaskFormState;
+}
+
+const { heading, submitLabel, form: { values, errors, error } } = Astro.props;
+const validStatus = TASK_STATUSES.some(status => status === values.status);
+---
+
+<form method="post" class="card task-form" aria-labelledby="task-form-heading">
+  <header class="card-header">
+    <h1 id="task-form-heading">{heading}</h1>
+  </header>
+
+  <div class="card-content">
+    {error && <TaskFeedback message={error} danger />}
+
+    <div>
+      <label class="label" for="title">Title</label>
+      <input
+        class="input"
+        type="text"
+        id="title"
+        name="title"
+        placeholder="Title"
+        value={values.title}
+        required
+        aria-invalid={errors?.title ? 'true' : undefined}
+        aria-describedby={errors?.title ? 'title-error' : undefined}
+      />
+      <p class="field-message danger" id="title-error">{errors?.title}</p>
+    </div>
+
+    <div>
+      <label class="label" for="description">Description</label>
+      <textarea
+        class="textarea"
+        id="description"
+        name="description"
+        placeholder="Description"
+        rows="4"
+        aria-invalid={errors?.description ? 'true' : undefined}
+        aria-describedby={errors?.description ? 'description-error' : undefined}
+      >{'\n'}{values.description}</textarea>
+      {errors?.description && <p class="field-message danger" id="description-error">{errors.description}</p>}
+    </div>
+
+    <div>
+      <label class="label" for="status">Status</label>
+      <div class="select-wrapper">
+        <select
+          class="select"
+          id="status"
+          name="status"
+          required
+          aria-invalid={errors?.status ? 'true' : undefined}
+          aria-describedby={errors?.status ? 'status-error' : undefined}
+        >
+          {!validStatus && <option value="" selected disabled>Choose a status</option>}
+          {TASK_STATUSES.map(status => (
+            <option value={status} selected={status === values.status}>{status}</option>
+          ))}
+        </select>
+        <ChevronDown className="select-icon" size={18} aria-hidden="true" />
+      </div>
+      {errors?.status && <p class="field-message danger" id="status-error">{errors.status}</p>}
+    </div>
+
+    <div class="form-actions">
+      <button class="button primary" type="submit">{submitLabel}</button>
+    </div>
+  </div>
+</form>

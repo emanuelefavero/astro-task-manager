@@ -1,0 +1,47 @@
+---
+import TaskFeedback from '@/components/tasks/TaskFeedback.astro';
+import TaskStatusBadge from '@/components/tasks/TaskStatusBadge.astro';
+import TaskUnavailable from '@/components/tasks/TaskUnavailable.astro';
+import Layout from '@/layouts/Layout.astro';
+import { formatDate } from '@/lib/task-date';
+import { loadTask } from '@/lib/task-page';
+import { taskPath } from '@/lib/tasks';
+import '@/components/tasks/TaskDetail.css';
+import '@/components/ui/Button.css';
+import '@/components/ui/Card.css';
+
+const { task, status, error } = await loadTask(Astro.params.id);
+Astro.response.status = status;
+
+const result = Astro.url.searchParams.get('result');
+const message = result === 'created'
+  ? 'Task added successfully.'
+  : result === 'updated' ? 'Task updated successfully.' : '';
+---
+
+<Layout title={task?.title ?? 'Task Details'} backHref="/">
+  {task ? (
+    <>
+      {message && <TaskFeedback message={message} />}
+      <article class="card task-detail">
+        <header class="card-header">
+          <h1>{task.title}</h1>
+          <TaskStatusBadge status={task.status} />
+        </header>
+        <div class="card-content">
+          {task.description && <p>{task.description}</p>}
+          <p class="task-date">
+            <span>Created at</span>
+            <time datetime={task.createdAt}>{formatDate(task.createdAt)}</time>
+          </p>
+          <div class="task-actions">
+            <a class="button primary" href={`${taskPath(task.id)}/edit`}>Edit Task</a>
+            <a class="button danger" href={`${taskPath(task.id)}/delete`}>Delete Task</a>
+          </div>
+        </div>
+      </article>
+    </>
+  ) : (
+    <TaskUnavailable status={status} error={error} />
+  )}
+</Layout>

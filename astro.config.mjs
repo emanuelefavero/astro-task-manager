@@ -1,9 +1,20 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
-
+import node from '@astrojs/node';
 import react from '@astrojs/react';
+import { defineConfig, envField } from 'astro/config';
 
-// https://astro.build/config
 export default defineConfig({
-  integrations: [react()]
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
+  integrations: [react()],
+  env: {
+    schema: {
+      API_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'http://localhost:3001',
+      }),
+    },
+  },
 });

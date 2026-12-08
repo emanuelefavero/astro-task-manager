@@ -1,0 +1,33 @@
+---
+import TaskForm from '@/components/tasks/TaskForm.astro';
+import TaskUnavailable from '@/components/tasks/TaskUnavailable.astro';
+import Layout from '@/layouts/Layout.astro';
+import { updateTask } from '@/lib/task-api';
+import { submitTaskForm, type TaskFormState } from '@/lib/task-form';
+import { loadTask } from '@/lib/task-page';
+import { taskPath } from '@/lib/tasks';
+
+const { task, status, error } = await loadTask(Astro.params.id);
+const backHref = task ? taskPath(task.id) : '/';
+Astro.response.status = status;
+
+let form: TaskFormState | undefined = task ? { values: task } : undefined;
+
+if (task && Astro.request.method === 'POST') {
+  const result = await submitTaskForm(Astro.request, input => updateTask(task.id, input));
+  if (result.task) {
+    return Astro.redirect(`${taskPath(result.task.id)}?result=updated`, 303);
+  }
+
+  Astro.response.status = result.status;
+  form = result.form;
+}
+---
+
+<Layout title="Edit Task" backHref={backHref}>
+  {form ? (
+    <TaskForm heading="Edit Task" submitLabel="Save" form={form} />
+  ) : (
+    <TaskUnavailable status={status} error={error ?? 'Could not load the task.'} />
+  )}
+</Layout>

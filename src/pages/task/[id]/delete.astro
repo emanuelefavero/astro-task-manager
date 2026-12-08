@@ -1,0 +1,48 @@
+---
+import TaskFeedback from '@/components/tasks/TaskFeedback.astro';
+import TaskUnavailable from '@/components/tasks/TaskUnavailable.astro';
+import Layout from '@/layouts/Layout.astro';
+import { deleteTask, TaskApiError } from '@/lib/task-api';
+import { loadTask } from '@/lib/task-page';
+import { taskPath } from '@/lib/tasks';
+import '@/components/tasks/TaskDetail.css';
+import '@/components/ui/Button.css';
+import '@/components/ui/Card.css';
+
+const { task, status, error } = await loadTask(Astro.params.id);
+const backHref = task ? taskPath(task.id) : '/';
+Astro.response.status = status;
+
+let deleteError = '';
+
+if (task && Astro.request.method === 'POST') {
+  try {
+    await deleteTask(task.id);
+    return Astro.redirect('/?result=deleted', 303);
+  } catch (error) {
+    if (!(error instanceof TaskApiError)) throw error;
+    Astro.response.status = error.status;
+    deleteError = error.message;
+  }
+}
+---
+
+<Layout title="Delete Task" backHref={backHref}>
+  {task ? (
+    <form method="post" class="card task-detail" aria-labelledby="delete-task-heading">
+      <header class="card-header">
+        <h1 id="delete-task-heading">Delete “{task.title}”?</h1>
+      </header>
+      <div class="card-content">
+        {deleteError && <TaskFeedback message={deleteError} danger />}
+        <p>Are you sure you want to delete this task?</p>
+        <div class="task-actions">
+          <a class="button secondary" href={backHref}>Cancel</a>
+          <button type="submit" class="button danger">Delete Task</button>
+        </div>
+      </div>
+    </form>
+  ) : (
+    <TaskUnavailable status={status} error={error} />
+  )}
+</Layout>

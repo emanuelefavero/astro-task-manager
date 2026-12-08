@@ -1,0 +1,14 @@
+.task-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .button {
+    flex-shrink: 0;
+  }
+}
+
+.task-panel {
+  min-block-size: 14rem;
+  overflow-x: auto;
+}

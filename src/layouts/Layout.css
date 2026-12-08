@@ -1,0 +1,41 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+
+  > header {
+    background-color: var(--background);
+    border-bottom: 1px solid var(--border);
+  }
+
+  > main {
+    --max-width: 42rem;
+
+    flex: 1;
+    padding-block: 2rem;
+
+    > .back-link {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      inline-size: fit-content;
+      font-size: 0.875rem;
+    }
+
+    > h1 {
+      font-size: 1.75rem;
+      font-weight: 650;
+    }
+
+    > :not(:first-child) {
+      margin-block-start: 1rem;
+    }
+  }
+
+  > footer {
+    padding-block: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+}

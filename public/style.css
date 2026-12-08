@@ -317,6 +317,12 @@ body {
   animation: spin 1s linear infinite;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 ::view-transition-group(*) {
   animation-duration: 300ms;
   animation-timing-function: ease-in-out;

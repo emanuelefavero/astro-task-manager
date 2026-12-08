@@ -1,10 +1,55 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import TaskFeedback from '@/components/tasks/TaskFeedback.astro';
+import TaskTable from '@/components/tasks/TaskTable.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getTasks, TaskApiError } from '@/lib/task-api';
+import { readListOptions, visibleTasks } from '@/lib/task-list';
+import type { Task } from '@/lib/tasks';
+import '@/components/tasks/TaskList.css';
+import '@/components/ui/Button.css';
+import '@/components/ui/Card.css';
+import '@/components/ui/Input.css';
 
-const APP_TITLE = 'Astro App';
+const options = readListOptions(Astro.url.searchParams);
+const deleted = Astro.url.searchParams.get('result') === 'deleted';
+
+let tasks: Task[] = [];
+let loadError = '';
+
+try {
+  tasks = await getTasks();
+} catch (error) {
+  if (!(error instanceof TaskApiError)) throw error;
+  Astro.response.status = error.status;
+  loadError = error.message;
+}
+
+const filteredTasks = visibleTasks(tasks, options);
 ---
 
 <Layout>
-  <Welcome appTitle={APP_TITLE} />
+  <h1>Task List</h1>
+  {deleted && <TaskFeedback message="Task deleted successfully." />}
+
+  {loadError ? (
+    <TaskFeedback message={loadError} danger />
+  ) : (
+    <>
+      <form class="task-action-bar" action="/" method="get" role="search">
+        <label for="search" class="sr-only">Search tasks</label>
+        <input class="input" type="search" name="q" id="search" placeholder="Search tasks" value={options.query} />
+        <input type="hidden" name="sort" value={options.sort} />
+        <input type="hidden" name="order" value={options.order} />
+        <button class="button secondary" type="submit">Search</button>
+      </form>
+
+      {filteredTasks.length > 0 ? (
+        <div class="card task-panel">
+          <TaskTable tasks={filteredTasks} {...options} />
+        </div>
+      ) : (
+        <p>{tasks.length === 0 ? 'No tasks available' : 'No tasks match your search'}</p>
+      )}
+    </>
+  )}
 </Layout>

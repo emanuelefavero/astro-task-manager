@@ -1,0 +1,13 @@
+---
+import '@/components/ui/FieldMessage.css';
+
+interface Props {
+  status: number;
+  error: string;
+}
+
+const { status, error } = Astro.props;
+---
+
+<h1>{status === 404 ? 'Task not found' : 'Task unavailable'}</h1>
+{status !== 404 && <p class="field-message danger" role="alert">{error}</p>}

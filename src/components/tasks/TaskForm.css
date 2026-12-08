@@ -1,0 +1,22 @@
+.task-form {
+  .card-header h1 {
+    font-size: clamp(1.25rem, 4vw, 1.5rem);
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .card-content {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .form-actions {
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: flex-end;
+
+    button {
+      min-inline-size: 8rem;
+    }
+  }
+}

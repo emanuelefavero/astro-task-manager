@@ -1,0 +1,23 @@
+---
+import TaskForm from '@/components/tasks/TaskForm.astro';
+import Layout from '@/layouts/Layout.astro';
+import { createTask } from '@/lib/task-api';
+import { emptyTaskForm, submitTaskForm } from '@/lib/task-form';
+import { taskPath } from '@/lib/tasks';
+
+let form = emptyTaskForm;
+
+if (Astro.request.method === 'POST') {
+  const result = await submitTaskForm(Astro.request, createTask);
+  if (result.task) {
+    return Astro.redirect(`${taskPath(result.task.id)}?result=created`, 303);
+  }
+
+  Astro.response.status = result.status;
+  form = result.form;
+}
+---
+
+<Layout title="Add Task" backHref="/">
+  <TaskForm heading="Add Task" submitLabel="Add Task" form={form} />
+</Layout>

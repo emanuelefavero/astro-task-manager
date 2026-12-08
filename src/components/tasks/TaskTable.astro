@@ -1,0 +1,51 @@
+---
+import { ListSortAscending, ListSortDescending } from 'lucide-react';
+import { formatDate } from '@/lib/task-date';
+import { SORT_COLUMNS, type SortColumn, type SortOrder } from '@/lib/task-list';
+import { taskPath, type Task } from '@/lib/tasks';
+import TaskStatusBadge from './TaskStatusBadge.astro';
+import './TaskRow.css';
+import './TaskTable.css';
+import '@/components/ui/Button.css';
+
+interface Props {
+  tasks: Task[];
+  query: string;
+  sort: SortColumn;
+  order: SortOrder;
+}
+
+const { tasks, query, sort, order } = Astro.props;
+const SortIcon = order === 'asc' ? ListSortAscending : ListSortDescending;
+---
+
+<table class="task-table">
+  <thead>
+    <tr>
+      {SORT_COLUMNS.map(({ key, label }) => {
+        const isActive = key === sort;
+        const nextOrder = isActive && order === 'asc' ? 'desc' : 'asc';
+        const params = new URLSearchParams({ sort: key, order: nextOrder });
+        if (query) params.set('q', query);
+
+        return (
+          <th scope="col" aria-sort={isActive ? (order === 'asc' ? 'ascending' : 'descending') : undefined}>
+            <a class="button ghost task-sort-button" href={`/?${params}`}>
+              {label}
+              {isActive && <SortIcon size={15} aria-hidden="true" />}
+            </a>
+          </th>
+        );
+      })}
+    </tr>
+  </thead>
+  <tbody>
+    {tasks.map(task => (
+      <tr class="task-row">
+        <td><a class="link" href={taskPath(task.id)}>{task.title}</a></td>
+        <td><TaskStatusBadge status={task.status} /></td>
+        <td><time datetime={task.createdAt}>{formatDate(task.createdAt)}</time></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
