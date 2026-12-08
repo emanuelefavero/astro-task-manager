@@ -23,4 +23,12 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
+# Agents
+.playwright-mcp
+.playwright-cli
+
+# local development files
 .local/
+
+# VS Code
+.vscode/
