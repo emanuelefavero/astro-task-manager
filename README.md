@@ -1,6 +1,6 @@
-# Task Manager in Astro
+# Astro Task Manager
 
-Versione Astro del Task Manager sviluppato durante il mio corso web dev. Astro legge i task sul server e invia al browser le pagine già popolate. L’app usa link e form HTML per navigare, cercare, ordinare e gestire i task.
+Versione Astro del [Task Manager](https://github.com/emanuelefavero/ex-react-task-manager) sviluppato durante il mio corso web dev. Astro legge i task sul server e invia al browser le pagine già popolate. L’app usa link e form HTML per navigare, cercare, ordinare e gestire i task.
 
 ## Sviluppo locale
 
